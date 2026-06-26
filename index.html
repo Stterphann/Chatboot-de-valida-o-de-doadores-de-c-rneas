@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assistente de Triagem - Córneas</title>
+    <style>
+        :root {
+            --primary-color: #0056b3; /* Azul clínico */
+            --bg-color: #f4f7f6;
+            --chat-bg: #ffffff;
+            --user-msg: #d1e7dd;
+            --bot-msg: #e2e3e5;
+            --text-color: #333333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: var(--text-color);
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 500px;
+            height: 90vh;
+            background-color: var(--chat-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 20px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            border-bottom: 2px solid #004494;
+        }
+
+        .chat-header span {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: normal;
+            margin-top: 4px;
+            opacity: 0.9;
+        }
+
+        .chat-box {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 8px;
+            line-height: 1.4;
+            font-size: 0.95rem;
+        }
+
+        .message.bot {
+            background-color: var(--bot-msg);
+            align-self: flex-start;
+            border-bottom-left-radius: 0;
+        }
+
+        .message.user {
+            background-color: var(--user-msg);
+            align-self: flex-end;
+            border-bottom-right-radius: 0;
+        }
+
+        .input-area {
+            display: flex;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-top: 1px solid #ddd;
+        }
+
+        #user-input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 20px;
+            outline: none;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        #user-input:focus {
+            border-color: var(--primary-color);
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0 20px;
+            margin-left: 10px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #004494;
+        }
+
+        /* Loading indicator */
+        .typing {
+            font-style: italic;
+            color: #777;
+            font-size: 0.85rem;
+            align-self: flex-start;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="chat-container">
+        <div class="chat-header">
+            Triagem de Córneas
+            <span>Assistente de Validação de Protocolo</span>
+        </div>
+        
+        <div class="chat-box" id="chat-box">
+            <div class="message bot">
+                Olá! Sou o assistente de triagem de tecidos oculares. Digite a condição clínica ou o diagnóstico do potencial doador para validarmos os critérios de contraindicação.
+            </div>
+            <div class="typing" id="typing-indicator">O assistente está analisando...</div>
+        </div>
+
+        <div class="input-area">
+            <input type="text" id="user-input" placeholder="Ex: Paciente com Leucemia..." autocomplete="off">
+            <button onclick="sendMessage()">Enviar</button>
+        </div>
+    </div>
+
+    <script>
+        const inputField = document.getElementById("user-input");
+        const chatBox = document.getElementById("chat-box");
+        const typingIndicator = document.getElementById("typing-indicator");
+
+        // Permite enviar apertando "Enter"
+        inputField.addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                sendMessage();
+            }
+        });
+
+        function appendMessage(sender, text) {
+            const msgDiv = document.createElement("div");
+            msgDiv.classList.add("message", sender);
+            // Uso de innerHTML para permitir formatação de texto (negrito, quebras de linha)
+            msgDiv.innerHTML = text; 
+            
+            // Insere a mensagem antes do indicador de "digitando"
+            chatBox.insertBefore(msgDiv, typingIndicator);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const text = inputField.value.trim();
+            if (text === "") return;
+
+            // 1. Adiciona a pergunta do usuário na tela
+            appendMessage("user", text);
+            inputField.value = "";
+            
+            // 2. Mostra indicador de carregamento
+            typingIndicator.style.display = "block";
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            // 3. Simulação da chamada para a API (LLM)
+            try {
+                /* ATENÇÃO: Aqui você fará a requisição (fetch) para o seu backend ou 
+                  Serverless Function no Vercel que, por sua vez, consultará a API da IA.
+                  Para fins de teste de interface, deixei uma resposta simulada.
+                */
+                
+                // Simula o tempo de resposta da rede (1.5 segundos)
+                await new Promise(resolve => setTimeout(resolve, 1500));
+
+                let botReply = "";
+
+                // Lógica simples apenas para ilustrar o teste visual antes de conectar a IA
+                if (text.toLowerCase().includes("leucemia") || text.toLowerCase().includes("linfoma")) {
+                    botReply = "❌ <b>DESCARTE (Risco Inaceitável)</b><br><br><b>Motivo:</b> O paciente apresenta uma neoplasia hematológica.<br><b>Ação:</b> Não cabe validação. O corpo deve ser liberado, comunicando ao Banco de Olhos ou OPO apenas para fins de registro.";
+                } else if (text.toLowerCase().includes("tatuagem")) {
+                    botReply = "⚠️ <b>RISCO ALTO (Exclusão Relativa)</b><br><br><b>Motivo:</b> Tatuagem recente (período de 15 dias até 4 meses).<br><b>Ação:</b> O doador deve ser validado para captação seguindo o fluxo NAT, conforme portaria vigente.";
+                } else {
+                    botReply = "Estou em fase de testes. Para conectar meu raciocínio ao checklist oficial, minha interface precisa ser integrada à API de Inteligência Artificial no servidor.";
+                }
+
+                // Esconde indicador e mostra resposta
+                typingIndicator.style.display = "none";
+                appendMessage("bot", botReply);
+
+            } catch (error) {
+                typingIndicator.style.display = "none";
+                appendMessage("bot", "Ocorreu um erro ao consultar o protocolo. Tente novamente.");
+            }
+        }
+    </script>
+</body>
+</html>
